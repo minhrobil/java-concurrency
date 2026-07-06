@@ -1,0 +1,4 @@
+# Profile "step22" - CHỈ bật Step 22.
+lab:
+  step22:
+    enabled: true

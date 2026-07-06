@@ -1,0 +1,65 @@
+# Chạy bằng Podman:
+#   mvn clean package -DskipTests            (build jar trước)
+#   $env:LAB_STEP_PROFILE="step1"; podman-compose -f docker-compose.yml up -d --build
+#
+# LAB_STEP_PROFILE quyết định step nào được BẬT (step1 / step2 / step3) thông qua Spring
+# profile - xem application-step1.yml / application-step2.yml / application-step3.yml và
+# @ConditionalOnProperty trong từng Controller/Config. Nhờ vậy, mỗi lần chỉ 1 step được
+# chạy thật sự (bean/thread pool riêng của step khác KHÔNG được tạo ra), tránh việc các
+# step tranh chấp resource (thread pool, Tomcat...) lẫn nhau khi đo đạc.
+#
+# Đổi step: dừng stack (podman-compose down), đặt lại LAB_STEP_PROFILE, rồi up lại.
+#
+# App, Prometheus, Grafana dùng host network trong WSL để tránh lỗi container DNS của một số
+# bản Podman/CNI apt package (Prometheus không resolve được service name như "app"). Vì vậy:
+# - app bind trực tiếp 8080 trên WSL
+# - Prometheus scrape 127.0.0.1:8080
+# - Grafana datasource trỏ 127.0.0.1:9090
+# Sau mỗi lần sửa code Java, chạy lại 2 lệnh trên để rebuild + apply.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: concurrency-lab-app
+    network_mode: host
+    environment:
+      # Mặc định step1 nếu không set LAB_STEP_PROFILE - đảm bảo luôn CHỈ 1 step active
+      - SPRING_PROFILES_ACTIVE=${LAB_STEP_PROFILE:-step1}
+    # pids_limit gói gọn tổng số process+thread (kể cả JVM internal threads: GC, JIT
+    # compiler, Tomcat pool...) được phép tồn tại trong container. Baseline JVM+Tomcat
+    # thường dùng ~50-150. Giới hạn 400 tạo đủ "trần" để minh chứng OOM THẬT có thể xảy ra
+    # (xem simulator/step2.js phần "ADVANCED - optional") nhưng đủ cao để bài test THREAD
+    # COUNT chính (buggy tăng ~8 lần, fixed giữ ổn định) luôn chạy ổn định, lặp lại được,
+    # không bị "wedge" ngẫu nhiên đòi hỏi phải restart container giữa mỗi lần demo.
+    pids_limit: 400
+    restart: unless-stopped
+
+  prometheus:
+    image: docker.io/prom/prometheus:latest
+    container_name: concurrency-lab-prometheus
+    network_mode: host
+    depends_on:
+      - app
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-lifecycle"
+    restart: unless-stopped
+
+  grafana:
+    image: docker.io/grafana/grafana:latest
+    container_name: concurrency-lab-grafana
+    network_mode: host
+    depends_on:
+      - prometheus
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    restart: unless-stopped

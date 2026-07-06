@@ -1,0 +1,4 @@
+# Profile "step6" - CHỈ bật Step 6.
+lab:
+  step6:
+    enabled: true

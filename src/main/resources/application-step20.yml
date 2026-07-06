@@ -1,0 +1,4 @@
+# Profile "step20" - CHỈ bật Step 20.
+lab:
+  step20:
+    enabled: true

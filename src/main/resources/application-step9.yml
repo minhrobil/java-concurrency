@@ -1,0 +1,4 @@
+# Profile "step9" - CHỈ bật Step 9.
+lab:
+  step9:
+    enabled: true

@@ -1,0 +1,12 @@
+# Profile "step4" - CHỈ bật Step 4 (volatile / visibility).
+# Chạy: java -jar app.jar --spring.profiles.active=step4
+# Hoặc: SPRING_PROFILES_ACTIVE=step4 (biến môi trường, dùng trong docker-compose.yml)
+lab:
+  step1:
+    enabled: false
+  step2:
+    enabled: false
+  step3:
+    enabled: false
+  step4:
+    enabled: true

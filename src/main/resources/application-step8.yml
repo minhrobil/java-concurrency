@@ -1,0 +1,4 @@
+# Profile "step8" - CHỈ bật Step 8.
+lab:
+  step8:
+    enabled: true

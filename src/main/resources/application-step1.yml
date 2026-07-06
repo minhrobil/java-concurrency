@@ -1,0 +1,10 @@
+# Profile "step1" - CHỈ bật Step 1 (Sequential vs Thread+join).
+# Chạy: java -jar app.jar --spring.profiles.active=step1
+# Hoặc: SPRING_PROFILES_ACTIVE=step1 (biến môi trường, dùng trong docker-compose.yml)
+lab:
+  step1:
+    enabled: true
+  step2:
+    enabled: false
+  step3:
+    enabled: false

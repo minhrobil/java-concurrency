@@ -1,0 +1,4 @@
+# Profile "step18" - CHỈ bật Step 18.
+lab:
+  step18:
+    enabled: true

@@ -1,0 +1,34 @@
+{
+  "name": "concurrency-lab-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js simulators for each Spring Boot concurrency-lab step. Some steps use autocannon load tests; code-quality/trade-off steps use focused endpoint measurements and verdicts.",
+  "type": "commonjs",
+  "scripts": {
+    "step1": "node step1.js",
+    "step2": "node step2.js",
+    "step3": "node step3.js",
+    "step4": "node step4.js",
+    "step5": "node step5.js",
+    "step6": "node step6.js",
+    "step7": "node step7.js",
+    "step8": "node step8.js",
+    "step9": "node step9.js",
+    "step10": "node step10.js",
+    "step11": "node step11.js",
+    "step12": "node step12.js",
+    "step13": "node step13.js",
+    "step14": "node step14.js",
+    "step15": "node step15.js",
+    "step16": "node step16.js",
+    "step17": "node step17.js",
+    "step18": "node step18.js",
+    "step19": "node step19.js",
+    "step20": "node step20.js",
+    "step21": "node step21.js",
+    "step22": "node step22.js"
+  },
+  "dependencies": {
+    "autocannon": "^7.15.0"
+  }
+}

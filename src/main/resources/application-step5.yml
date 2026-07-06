@@ -1,0 +1,4 @@
+# Profile "step5" - CHỈ bật Step 5.
+lab:
+  step5:
+    enabled: true

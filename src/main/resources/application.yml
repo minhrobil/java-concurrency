@@ -1,0 +1,82 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 100          # Giới hạn Tomcat worker pool để chừa headroom rõ ràng trước
+                         # pids_limit=400 của container (xem docker-compose.yml) - đảm bảo
+                         # STEP 2 BUGGY chạm giới hạn do CHÍNH raw thread nó tự tạo, không
+                         # phải do Tomcat pool tự nó đã chiếm hết chỗ.
+      min-spare: 10
+
+spring:
+  application:
+    name: concurrency-lab
+
+# Cấu hình BẬT/TẮT từng step. Mặc định TẮT hết (false) ở đây - mỗi step chỉ thực sự bật
+# thông qua 1 Spring profile riêng (application-step1.yml, application-step2.yml,
+# application-step3.yml, application-step4.yml). Nhờ vậy, khi chạy app cho Step 2 (profile
+# "step2"), controller và bean của Step 1/Step 3/Step 4 KHÔNG được Spring tạo ra - tránh
+# chiếm thread pool/resource một cách không cần thiết và tránh các step ảnh hưởng chéo lẫn nhau
+# khi đo đạc.
+lab:
+  step1:
+    enabled: false
+  step2:
+    enabled: false
+  step3:
+    enabled: false
+  step4:
+    enabled: false
+  step5:
+    enabled: false
+  step6:
+    enabled: false
+  step7:
+    enabled: false
+  step8:
+    enabled: false
+  step9:
+    enabled: false
+  step10:
+    enabled: false
+  step11:
+    enabled: false
+  step12:
+    enabled: false
+  step13:
+    enabled: false
+  step14:
+    enabled: false
+  step15:
+    enabled: false
+  step16:
+    enabled: false
+  step17:
+    enabled: false
+  step18:
+    enabled: false
+  step19:
+    enabled: false
+  step20:
+    enabled: false
+  step21:
+    enabled: false
+  step22:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    root: INFO
+    com.example.concurrencylab: INFO

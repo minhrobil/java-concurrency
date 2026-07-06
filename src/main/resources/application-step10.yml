@@ -1,0 +1,4 @@
+# Profile "step10" - CHỈ bật Step 10.
+lab:
+  step10:
+    enabled: true

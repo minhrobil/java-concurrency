@@ -1,0 +1,4 @@
+# Profile "step16" - CHỈ bật Step 16.
+lab:
+  step16:
+    enabled: true

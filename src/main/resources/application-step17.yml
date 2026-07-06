@@ -1,0 +1,4 @@
+# Profile "step17" - CHỈ bật Step 17.
+lab:
+  step17:
+    enabled: true

@@ -1,0 +1,4 @@
+# Profile "step13" - CHỈ bật Step 13.
+lab:
+  step13:
+    enabled: true

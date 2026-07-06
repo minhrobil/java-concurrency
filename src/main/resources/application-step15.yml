@@ -1,0 +1,4 @@
+# Profile "step15" - CHỈ bật Step 15.
+lab:
+  step15:
+    enabled: true

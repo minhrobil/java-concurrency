@@ -1,0 +1,4 @@
+# Profile "step11" - CHỈ bật Step 11.
+lab:
+  step11:
+    enabled: true

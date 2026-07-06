@@ -1,0 +1,13 @@
+# Profile "step2" - CHỈ bật Step 2 (Raw Thread vs ExecutorService).
+# Chạy: java -jar app.jar --spring.profiles.active=step2
+# Hoặc: SPRING_PROFILES_ACTIVE=step2 (biến môi trường, dùng trong docker-compose.yml)
+#
+# Khi profile này KHÔNG được bật, Step2Config (bean ExecutorService pool cố định 20 thread)
+# sẽ KHÔNG được Spring tạo ra - tránh tốn sẵn 20 thread nhàn rỗi khi đang test Step 1 hoặc 3.
+lab:
+  step1:
+    enabled: false
+  step2:
+    enabled: true
+  step3:
+    enabled: false

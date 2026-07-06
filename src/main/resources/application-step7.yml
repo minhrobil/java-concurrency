@@ -1,0 +1,4 @@
+# Profile "step7" - CHỈ bật Step 7.
+lab:
+  step7:
+    enabled: true

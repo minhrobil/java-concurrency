@@ -1,0 +1,34 @@
+# Maven / Java build output
+target/
+*.class
+
+# Heap/thread/runtime diagnostics generated during lab runs
+*.hprof
+*.tdump
+*.jfr
+hs_err_pid*
+replay_pid*
+
+# Logs and transient runtime output
+*.log
+*.out
+*.err
+logs/
+
+# Node simulator dependencies
+simulator/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Local env overrides
+.env
+.env.*
+!.env.example

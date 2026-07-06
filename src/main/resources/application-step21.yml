@@ -1,0 +1,4 @@
+# Profile "step21" - CHỈ bật Step 21.
+lab:
+  step21:
+    enabled: true
