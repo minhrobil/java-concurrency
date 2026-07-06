@@ -6,6 +6,9 @@ if [[ ! -f "docker-compose.yml" ]]; then
   exit 1
 fi
 
+# shellcheck source=scripts/lib/runtime.sh
+source scripts/lib/runtime.sh
+
 echo "Stopping concurrency-lab stack..."
-podman-compose -f docker-compose.yml down
+"${COMPOSE_CMD[@]}" down
 echo "Stack stopped."

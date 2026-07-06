@@ -19,6 +19,7 @@
 
 services:
   app:
+    image: concurrency-lab-app:latest
     build:
       context: .
       dockerfile: Dockerfile

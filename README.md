@@ -105,6 +105,24 @@ Với lab này, đường chuẩn là `podman-compose`. Trong WSL, compose đang
 để tránh lỗi container DNS của một số bản Podman/CNI; Prometheus scrape app qua
 `127.0.0.1:8080`, Grafana datasource trỏ `127.0.0.1:9090`.
 
+Nếu chuyển sang máy dùng Docker Desktop / Docker Engine, dùng runtime Docker:
+
+```bash
+export LAB_RUNTIME=docker
+bash scripts/switch-step.sh step5 --build
+```
+
+Script sẽ tự dùng:
+
+```bash
+docker-compose -f docker-compose.docker.yml ...
+```
+
+Compose Docker dùng bridge network chuẩn, nên Prometheus scrape `app:8080` và Grafana datasource
+trỏ `prometheus:9090`. Không dùng `docker-compose.yml` cho Docker nếu muốn cấu hình portable
+chuẩn Docker; file đó giữ riêng cho WSL Podman host-network. Máy dùng Docker runtime cần có
+binary `docker-compose` trong PATH.
+
 Nếu `podman machine start` báo máy đã chạy nhưng `podman version` vẫn lỗi connection refused, restart
 Podman machine để refresh socket:
 
@@ -136,6 +154,16 @@ bash scripts/switch-step.sh step5 --build
 # Các lần sau chỉ đổi Spring profile của app container; nếu stack đang down thì script tự bật lại.
 bash scripts/switch-step.sh step6
 bash scripts/switch-step.sh step7 --run   # đổi step và chạy simulator tương ứng
+```
+
+Với Docker runtime, export một lần trong shell:
+
+```bash
+export LAB_RUNTIME=docker
+bash scripts/switch-step.sh step5 --build
+bash scripts/switch-step.sh step6
+bash scripts/run-step-test.sh step6
+bash scripts/down.sh
 ```
 
 Sau khi đã đổi step xong, chạy nhanh JS simulator mà không đổi profile:

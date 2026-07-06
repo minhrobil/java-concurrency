@@ -62,6 +62,9 @@ if [[ ! -f "$compose_file" || ! -d "src/main/java" || ! -d "simulator" ]]; then
   exit 1
 fi
 
+# shellcheck source=scripts/lib/runtime.sh
+source scripts/lib/runtime.sh
+
 export LAB_STEP_PROFILE="$profile"
 
 if [[ "$build" == true ]]; then
@@ -99,18 +102,18 @@ EOF
     exit 1
   fi
   echo "Starting full stack with forced app image rebuild for $profile..."
-  podman-compose -f "$compose_file" down >/dev/null 2>&1 || true
-  podman rmi localhost/concurrency-lab_app:latest >/dev/null 2>&1 || true
-  podman-compose -f "$compose_file" build --no-cache app
-  podman-compose -f "$compose_file" up -d --force-recreate app prometheus grafana
+  "${COMPOSE_CMD[@]}" down >/dev/null 2>&1 || true
+  "$CONTAINER_ENGINE" rmi "$APP_IMAGE" >/dev/null 2>&1 || true
+  "${COMPOSE_CMD[@]}" build --no-cache app
+  "${COMPOSE_CMD[@]}" up -d --force-recreate app prometheus grafana
 else
-  if podman image exists localhost/concurrency-lab_app:latest; then
+  if "$CONTAINER_ENGINE" image inspect "$APP_IMAGE" >/dev/null 2>&1; then
     echo "Starting/switching stack to $profile without rebuilding image..."
-    podman-compose -f "$compose_file" up -d --no-build --force-recreate app prometheus grafana
+    "${COMPOSE_CMD[@]}" up -d --no-build --force-recreate app prometheus grafana
   else
-    echo "Image localhost/concurrency-lab_app:latest does not exist; building once."
+    echo "Image $APP_IMAGE does not exist; building once."
     echo "Next step switches can run without --build."
-    podman-compose -f "$compose_file" up -d --build
+    "${COMPOSE_CMD[@]}" up -d --build
   fi
 fi
 
