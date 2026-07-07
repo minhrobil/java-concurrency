@@ -211,8 +211,9 @@ Truy cập:
 - App: http://localhost:8080
 - Prometheus: http://localhost:9090 (Status > Targets để xem scrape health)
 - Grafana: http://localhost:3000 (đăng nhập `admin` / `admin`, hoặc anonymous đã bật sẵn) →
-  dashboard **"Concurrency Lab Overview"** đã được provision tự động (panels: JVM Live Threads,
-  Heap Used, HTTP Request Rate, HTTP Latency p95, Tomcat Busy Threads, CPU Usage).
+  dashboard **"Concurrency Lab Overview"** đã được provision tự động. Các panel chính:
+  request active vs Tomcat queue, Tomcat worker capacity, connection count, JVM thread live/peak/state,
+  thread creation rate, HTTP throughput/latency/outcome, ExecutorService pool/queue, heap, GC, CPU.
 
 Dừng stack:
 
@@ -251,6 +252,24 @@ bash scripts/switch-step.sh step5 --build
 ```
 
 Heap dump có thể rất lớn và chứa dữ liệu trong memory, không commit file `.hprof` vào repo.
+
+## Thread dump
+
+Khi cần xem thread nào đang chạy, đang chờ lock, hoặc cần bằng chứng cho deadlock/starvation:
+
+```bash
+bash scripts/thread-dump.sh
+```
+
+Script sẽ chạy `jcmd <pid> Thread.print -l` trong container `concurrency-lab-app` và ghi file
+`.threads.txt` vào thư mục `target/`. Tên file có kèm Spring profile đang chạy, ví dụ
+`target/concurrency-lab-step6-20260706-170015.threads.txt`.
+
+Nếu muốn đặt tên step thủ công:
+
+```bash
+bash scripts/thread-dump.sh concurrency-lab-app step6
+```
 
 ## Chạy simulator (Node.js + autocannon)
 

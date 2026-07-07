@@ -36,7 +36,7 @@ fi
 if [[ -z "$step_name" ]]; then
   step_name="unknown-step"
 fi
-safe_step_name="$(echo "$step_name" | tr -c '[:alnum:]_.-' '-')"
+safe_step_name="$(printf '%s' "$step_name" | tr -c '[:alnum:]_.-' '-')"
 container_file="/tmp/concurrency-lab-${safe_step_name}-${timestamp}.hprof"
 host_file="target/concurrency-lab-${safe_step_name}-${timestamp}.hprof"
 

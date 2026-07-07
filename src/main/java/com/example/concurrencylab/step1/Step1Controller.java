@@ -2,6 +2,7 @@ package com.example.concurrencylab.step1;
 
 import com.example.concurrencylab.common.OrderResponse;
 import com.example.concurrencylab.common.OrderWork;
+import com.example.concurrencylab.common.TomcatDiagnostics;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -53,6 +54,11 @@ public class Step1Controller {
     // Dùng khi nhiều thread update cùng một số đơn giản (count, metric, sequence) và không cần
     // khóa cả một khối logic lớn bằng synchronized.
     private final AtomicInteger inFlight = new AtomicInteger(0);
+    private final TomcatDiagnostics tomcatDiagnostics;
+
+    public Step1Controller(TomcatDiagnostics tomcatDiagnostics) {
+        this.tomcatDiagnostics = tomcatDiagnostics;
+    }
 
     @PostMapping("/buggy/place-order")
     public OrderResponse placeOrderBuggy() {
@@ -152,6 +158,15 @@ public class Step1Controller {
         observe(observations, "4. Ngay sau join() tra ve - ky vong TERMINATED", demoThread);
 
         return new ThreadStateDemoResponse(threadName, observations);
+    }
+
+    @GetMapping("/diagnostics/tomcat")
+    public Object tomcatDiagnostics() {
+        // inFlight là số request đã vào controller; Tomcat diagnostics cho biết thêm queue trước controller.
+        return java.util.Map.of(
+                "controllerInFlight", inFlight.get(),
+                "tomcat", tomcatDiagnostics.snapshot()
+        );
     }
 
     private void observe(List<String> observations, String moment, Thread thread) {

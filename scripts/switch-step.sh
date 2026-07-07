@@ -69,10 +69,22 @@ export LAB_STEP_PROFILE="$profile"
 
 if [[ "$build" == true ]]; then
   if [[ -z "${JAVA_HOME:-}" ]]; then
+    if [[ "$(uname -s)" == "Darwin" ]] && command -v /usr/libexec/java_home >/dev/null 2>&1; then
+      # macOS không luôn export JAVA_HOME dù lệnh java đang trỏ đúng JDK.
+      java_home_candidate="$(/usr/libexec/java_home -v 21 2>/dev/null || true)"
+      if [[ -n "$java_home_candidate" && -x "$java_home_candidate/bin/java" ]]; then
+        export JAVA_HOME="$java_home_candidate"
+        export PATH="$JAVA_HOME/bin:$PATH"
+      fi
+    fi
+
     for candidate in \
       "/usr/lib/jvm/java-21-openjdk-amd64" \
       "/usr/lib/jvm/msopenjdk-21-amd64" \
       "/usr/lib/jvm/temurin-21-jdk-amd64"; do
+      if [[ -n "${JAVA_HOME:-}" ]]; then
+        break
+      fi
       if [[ -x "$candidate/bin/java" ]]; then
         export JAVA_HOME="$candidate"
         export PATH="$JAVA_HOME/bin:$PATH"
@@ -91,7 +103,13 @@ if [[ "$build" == true ]]; then
     cat >&2 <<'EOF'
 Cannot build: Maven/JAVA_HOME is not ready and target/concurrency-lab-1.0.0.jar is missing.
 
-Fix in WSL by installing/configuring JDK 21 + Maven, for example:
+Fix by installing/configuring JDK 21 + Maven.
+
+On macOS, for example:
+  export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+  export PATH="$JAVA_HOME/bin:$PATH"
+
+On WSL/Linux, for example:
   sudo apt install -y maven
   # install a JDK 21 distribution, then:
   export JAVA_HOME=/path/to/jdk-21

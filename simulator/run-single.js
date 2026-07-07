@@ -1,6 +1,7 @@
 const autocannon = require("autocannon");
 const { BASE_URL, assertEndpointExists, runLoadTest } = require("./common");
 const { postJson, printResponse } = require("./step-utils");
+const { runStep1Mode } = require("./step1");
 
 const step = normalizeStep(process.argv[2]);
 const mode = process.argv[3];
@@ -94,32 +95,7 @@ function normalizeStep(value) {
 }
 
 async function runStep1() {
-  const path = `/api/step1/${mode}/place-order`;
-  await assertEndpointExists(path, "step1");
-  const amount = 320;
-  const connections = 40;
-  const label = mode === "buggy"
-    ? "STEP 1 - BUGGY (4 tác vụ tuần tự)"
-    : "STEP 1 - FIXED (Thread + join)";
-  console.log(`\n=== ${label} ===`);
-  console.log(`POST ${BASE_URL}${path} | batch=${amount} requests qua ${connections} connections`);
-  const wallClockStart = Date.now();
-  const result = await autocannon({
-    url: `${BASE_URL}${path}`,
-    method: "POST",
-    connections,
-    amount,
-    pipelining: 1,
-  });
-  const wallClockSeconds = (Date.now() - wallClockStart) / 1000;
-  console.log(
-    [
-      `requests hoàn thành: ${result.requests.total}/${amount}`,
-      `TỔNG THỜI GIAN xử lý hết batch: ${wallClockSeconds.toFixed(1)}s`,
-      `latency avg=${result.latency.average}ms p95=${result.latency.p97_5}ms`,
-      `errors=${result.errors} timeouts=${result.timeouts} non2xx=${result.non2xx}`,
-    ].join("\n")
-  );
+  await runStep1Mode(mode, { amount: 320, connections: 300 });
 }
 
 async function runStep2() {
